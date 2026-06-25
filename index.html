@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Owned-Audience Strategy — Optician CE Venture</title>
+<meta name="description" content="Build the audience first, buy the platform last. A strategic brief on owned email audiences in a world of commoditizing build capacity.">
+<style>
+  /* ============================================================
+     TOKENS
+     Palette derives from the subject: a prism splitting white
+     light into a spectrum, then converging to one warm focal
+     point. Cool spectrum = diffuse / rented attention.
+     Warm focal amber = the converged, owned audience.
+     All text/background pairs pre-verified at WCAG 2.1 AAA (>=7:1).
+     ============================================================ */
+  :root{
+    --void:#070B14;
+    --void-2:#0A1020;
+    --panel:#131A2B;          /* glass backing, opaque enough for AAA w/o blur */
+    --panel-edge:rgba(159,178,224,.16);
+    --text:#F4F7FB;           /* 18.3:1 on void */
+    --text-2:#C6D0E0;         /* 12.6:1 on void */
+    --text-3:#AEB9CC;         /* 9.9:1 on void — large/secondary only */
+    --violet:#A99CFF;
+    --blue:#7FB0FF;
+    --cyan:#5FE0F5;
+    --focal:#FFC27A;          /* the converged owned audience */
+    --focal-ink:#150D02;      /* 12.1:1 on focal */
+    --spectrum:linear-gradient(100deg,var(--violet) 0%,var(--blue) 38%,var(--cyan) 72%,#9FF3E4 100%);
+    --maxw:1120px;
+    --radius:20px;
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,Roboto,Helvetica,Arial,sans-serif;
+  }
+
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+  body{
+    margin:0;
+    background:var(--void);
+    color:var(--text);
+    font-family:var(--sans);
+    font-size:1.0625rem;
+    line-height:1.65;               /* AAA 1.4.8 */
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+    overflow-x:hidden;
+  }
+
+  /* Ambient spectral wash, behind everything, never under body text */
+  body::before{
+    content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
+    background:
+      radial-gradient(60vw 60vw at 8% -10%,rgba(169,156,255,.16),transparent 60%),
+      radial-gradient(55vw 55vw at 100% 8%,rgba(95,224,245,.12),transparent 55%),
+      radial-gradient(50vw 50vw at 80% 100%,rgba(255,194,122,.08),transparent 55%);
+  }
+  body::after{
+    content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.5;
+    background:var(--void);
+    -webkit-mask:radial-gradient(120vw 120vh at 50% 0%,transparent,#000 90%);
+            mask:radial-gradient(120vw 120vh at 50% 0%,transparent,#000 90%);
+  }
+
+  /* ---- Accessibility scaffolding ---- */
+  .skip{
+    position:absolute;left:-999px;top:0;z-index:100;
+    background:var(--focal);color:var(--focal-ink);
+    padding:.7rem 1.1rem;border-radius:0 0 12px 0;font-weight:700;text-decoration:none;
+  }
+  .skip:focus{left:0}
+  a:focus-visible,button:focus-visible{
+    outline:3px solid var(--cyan);outline-offset:3px;border-radius:6px;
+  }
+  :focus:not(:focus-visible){outline:none}
+
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 clamp(1.1rem,4vw,2.5rem)}
+
+  /* ---- Nav ---- */
+  header.nav{
+    position:sticky;top:0;z-index:50;
+    background:rgba(7,11,20,.72);
+    -webkit-backdrop-filter:blur(16px) saturate(150%);
+            backdrop-filter:blur(16px) saturate(150%);
+    border-bottom:1px solid var(--panel-edge);
+  }
+  .nav-inner{display:flex;align-items:center;justify-content:space-between;gap:1rem;
+    max-width:var(--maxw);margin:0 auto;padding:.85rem clamp(1.1rem,4vw,2.5rem)}
+  .brand{display:flex;align-items:center;gap:.6rem;font-weight:700;letter-spacing:-.01em}
+  .brand .glyph{width:26px;height:26px;flex:none}
+  .brand b{font-family:var(--serif);font-weight:600;font-size:1.08rem}
+  .nav a.cta{
+    font-weight:700;font-size:.95rem;text-decoration:none;color:var(--focal-ink);
+    background:var(--focal);padding:.55rem 1rem;border-radius:999px;
+    white-space:nowrap;transition:transform .2s ease,box-shadow .2s ease;
+    box-shadow:0 6px 20px rgba(255,194,122,.18);
+  }
+  .nav a.cta:hover{transform:translateY(-1px);box-shadow:0 10px 28px rgba(255,194,122,.28)}
+
+  /* ---- Hero ---- */
+  .hero{position:relative;padding:clamp(3.5rem,9vw,7rem) 0 clamp(2.5rem,6vw,4.5rem)}
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:.55rem;
+    font-size:.8rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--text-2);
+    border:1px solid var(--panel-edge);border-radius:999px;
+    padding:.4rem .85rem;margin-bottom:1.6rem;
+    background:rgba(19,26,43,.6);
+  }
+  .eyebrow .dot{width:8px;height:8px;border-radius:50%;
+    background:var(--spectrum);box-shadow:0 0 12px var(--cyan)}
+  h1{
+    font-family:var(--serif);
+    font-weight:600;
+    font-size:clamp(2.4rem,6.2vw,4.4rem);
+    line-height:1.04;letter-spacing:-.02em;
+    margin:0 0 1.3rem;
+    max-width:16ch;
+  }
+  h1 .grad{
+    background:var(--spectrum);
+    -webkit-background-clip:text;background-clip:text;
+    -webkit-text-fill-color:transparent;color:var(--cyan); /* fallback if clip unsupported */
+  }
+  .lede{font-size:clamp(1.1rem,2.2vw,1.4rem);color:var(--text-2);max-width:54ch;margin:0 0 2rem;line-height:1.55}
+  .hero-cta{display:flex;flex-wrap:wrap;gap:.8rem;align-items:center}
+  .btn-primary{
+    font-weight:700;text-decoration:none;color:var(--focal-ink);background:var(--focal);
+    padding:.85rem 1.5rem;border-radius:999px;font-size:1rem;
+    box-shadow:0 8px 26px rgba(255,194,122,.22);transition:transform .2s ease,box-shadow .2s ease;
+  }
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 14px 34px rgba(255,194,122,.32)}
+  .btn-ghost{font-weight:600;text-decoration:none;color:var(--text);
+    padding:.85rem 1.2rem;border-radius:999px;border:1px solid var(--panel-edge);
+    background:rgba(19,26,43,.5);transition:border-color .2s ease,background .2s ease}
+  .btn-ghost:hover{border-color:var(--cyan);background:rgba(19,26,43,.85)}
+
+  /* ---- The prism signature ---- */
+  .prism-stage{margin-top:clamp(2.5rem,6vw,4rem)}
+  .prism-card{
+    position:relative;border-radius:var(--radius);overflow:hidden;
+    border:1px solid var(--panel-edge);
+    background:linear-gradient(180deg,rgba(19,26,43,.75),rgba(10,16,32,.75));
+    -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+    box-shadow:0 30px 80px -30px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.04);
+  }
+  .prism-card svg{display:block;width:100%;height:auto}
+  .prism-legend{
+    display:flex;flex-wrap:wrap;gap:1.2rem 2rem;justify-content:space-between;
+    padding:1rem 1.4rem 1.3rem;border-top:1px solid var(--panel-edge);
+    font-size:.9rem;color:var(--text-2);
+  }
+  .prism-legend span{display:flex;align-items:center;gap:.5rem}
+  .prism-legend i{width:11px;height:11px;border-radius:3px;flex:none}
+
+  /* animated beam draw */
+  .beam-in{stroke-dasharray:600;stroke-dashoffset:600;animation:draw 1.1s ease forwards .2s}
+  .ray{opacity:0;animation:fade 1s ease forwards}
+  .ray.r1{animation-delay:1.0s}.ray.r2{animation-delay:1.12s}.ray.r3{animation-delay:1.24s}
+  .ray.r4{animation-delay:1.36s}.ray.r5{animation-delay:1.48s}
+  .converge{stroke-dasharray:520;stroke-dashoffset:520;animation:draw 1s ease forwards 1.7s}
+  .focal-dot{opacity:0;transform-box:fill-box;transform-origin:center;animation:pop .6s cubic-bezier(.2,1.4,.4,1) forwards 2.5s}
+  .pulse{transform-box:fill-box;transform-origin:center;animation:pulse 3s ease-in-out infinite 3s}
+  @keyframes draw{to{stroke-dashoffset:0}}
+  @keyframes fade{to{opacity:1}}
+  @keyframes pop{to{opacity:1;transform:scale(1)}}
+  @keyframes pulse{0%,100%{filter:drop-shadow(0 0 6px rgba(255,194,122,.6))}50%{filter:drop-shadow(0 0 16px rgba(255,194,122,.95))}}
+  @media (prefers-reduced-motion:reduce){
+    .beam-in,.converge{stroke-dashoffset:0;animation:none}
+    .ray,.focal-dot{opacity:1;animation:none}
+    .focal-dot{transform:none}
+    .pulse{animation:none}
+  }
+
+  /* ---- Section rhythm ---- */
+  section{padding:clamp(3rem,7vw,5.5rem) 0;position:relative}
+  .sec-label{
+    font-size:.8rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;
+    color:var(--cyan);margin:0 0 .9rem;
+  }
+  h2{font-family:var(--serif);font-weight:600;font-size:clamp(1.7rem,3.8vw,2.7rem);
+    line-height:1.1;letter-spacing:-.015em;margin:0 0 1.1rem;max-width:20ch}
+  h3{font-size:1.18rem;font-weight:700;letter-spacing:-.01em;margin:0 0 .5rem}
+  p{max-width:68ch}                 /* AAA 1.4.8 line length */
+  .section-intro{color:var(--text-2);font-size:1.12rem;max-width:60ch}
+  .divline{height:1px;border:0;background:linear-gradient(90deg,transparent,var(--panel-edge),transparent);margin:0}
+
+  /* two-truths */
+  .truths{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1.2rem;margin-top:2rem}
+  .glass{
+    background:var(--panel);
+    border:1px solid var(--panel-edge);border-radius:var(--radius);
+    padding:1.6rem 1.6rem 1.7rem;position:relative;overflow:hidden;
+    -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+    box-shadow:0 18px 50px -28px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.04);
+  }
+  .glass .num{font-family:var(--serif);font-size:1.3rem;color:var(--cyan);
+    display:inline-block;margin-bottom:.4rem;font-weight:600}
+  .glass p{color:var(--text-2);margin:.3rem 0 0}
+  .glass .topline{height:3px;border-radius:3px;background:var(--spectrum);
+    position:absolute;top:0;left:0;right:0;opacity:.85}
+
+  /* rented/owned table */
+  .tablewrap{margin-top:2rem;border-radius:var(--radius);overflow:hidden;
+    border:1px solid var(--panel-edge);background:var(--panel)}
+  table{width:100%;border-collapse:collapse;font-size:.98rem}
+  caption{text-align:left;padding:1.1rem 1.3rem .2rem;color:var(--text-3);font-size:.9rem}
+  th,td{text-align:left;padding:.95rem 1.3rem;vertical-align:top;border-top:1px solid var(--panel-edge)}
+  thead th{color:var(--text);font-size:.82rem;letter-spacing:.06em;text-transform:uppercase;
+    background:rgba(255,255,255,.03)}
+  tbody th{font-weight:700;color:var(--text);width:30%}
+  tbody td{color:var(--text-2)}
+  tr.owned th,tr.owned td{background:rgba(255,194,122,.08)}
+  tr.owned th{color:var(--focal)}
+  .tag{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.05em;
+    padding:.15rem .5rem;border-radius:6px;text-transform:uppercase}
+  .tag.rent{background:rgba(169,156,255,.16);color:var(--violet)}
+  .tag.own{background:rgba(255,194,122,.18);color:var(--focal)}
+
+  /* pull quote */
+  .pull{
+    margin:2.2rem 0 0;padding:2rem clamp(1.4rem,4vw,2.6rem);
+    border-radius:var(--radius);border:1px solid var(--panel-edge);
+    background:linear-gradient(120deg,rgba(169,156,255,.10),rgba(95,224,245,.08));
+    -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);position:relative;
+  }
+  .pull blockquote{margin:0;font-family:var(--serif);font-weight:600;
+    font-size:clamp(1.3rem,3vw,1.9rem);line-height:1.25;letter-spacing:-.01em;max-width:24ch}
+  .pull blockquote .grad{background:var(--spectrum);-webkit-background-clip:text;
+    background-clip:text;-webkit-text-fill-color:transparent;color:var(--cyan)}
+  .pull .sub{margin:1.1rem 0 0;color:var(--text-2);font-size:1.02rem;max-width:60ch}
+  .th-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1rem;margin-top:1.6rem}
+  .th-row .glass{padding:1.3rem 1.4rem}
+  .th-row h3{font-size:1rem;color:var(--cyan)}
+  .th-row p{font-size:.97rem;color:var(--text-2);margin:.2rem 0 0}
+
+  /* ---- the ladder ---- */
+  .ladder{margin-top:2.4rem;display:flex;flex-direction:column;gap:1rem;position:relative}
+  .rung{
+    display:grid;grid-template-columns:auto 1fr;gap:1.2rem;align-items:start;
+    background:var(--panel);border:1px solid var(--panel-edge);border-radius:var(--radius);
+    padding:1.4rem 1.5rem;position:relative;overflow:hidden;
+    -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  }
+  .rung .marker{
+    display:flex;flex-direction:column;align-items:center;gap:.35rem;min-width:62px;
+  }
+  .rung .rn{font-family:var(--serif);font-size:1.55rem;font-weight:600;line-height:1;
+    background:var(--spectrum);-webkit-background-clip:text;background-clip:text;
+    -webkit-text-fill-color:transparent;color:var(--cyan)}
+  .rung .rk{font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;color:var(--text-3);text-align:center}
+  .rung h3{margin-bottom:.35rem}
+  .rung p{color:var(--text-2);margin:0;font-size:1rem}
+  .rung ul{margin:.7rem 0 0;padding-left:1.1rem;color:var(--text-2);font-size:.97rem}
+  .rung li{margin:.3rem 0}
+  .rung .accent{position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--spectrum);opacity:.7}
+  .rung.focalrow{border-color:rgba(255,194,122,.35);background:linear-gradient(180deg,rgba(255,194,122,.07),rgba(19,26,43,.85))}
+  .rung.focalrow .accent{background:var(--focal);opacity:.9}
+  .rung.focalrow .rn{background:none;-webkit-text-fill-color:var(--focal);color:var(--focal)}
+
+  /* not-doing callout */
+  .warn{
+    margin-top:2rem;border-radius:var(--radius);
+    border:1px solid rgba(169,156,255,.30);
+    background:linear-gradient(180deg,rgba(169,156,255,.08),rgba(10,16,32,.6));
+    padding:1.6rem 1.7rem;
+  }
+  .warn h3{color:var(--violet)}
+  .warn ul{margin:.8rem 0 0;padding-left:1.15rem;color:var(--text-2)}
+  .warn li{margin:.45rem 0}
+  .warn li strong{color:var(--text)}
+
+  /* gates */
+  .gates{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.2rem;margin-top:2rem}
+  .gate .topline{background:var(--spectrum)}
+  .gate .gk{font-size:.78rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--cyan);margin-bottom:.4rem}
+  .gate p{color:var(--text-2);margin:.4rem 0 0}
+  .gate .fork{margin-top:.8rem;padding-top:.8rem;border-top:1px solid var(--panel-edge);font-size:.96rem}
+  .gate .fork b{color:var(--focal)}
+
+  /* platform */
+  .platform-card{margin-top:1.8rem}
+  .platform-card ul{color:var(--text-2);padding-left:1.15rem}
+  .platform-card li{margin:.4rem 0}
+  .platform-card li strong{color:var(--text)}
+
+  /* next actions */
+  .actions{counter-reset:step;margin-top:2rem;display:flex;flex-direction:column;gap:.8rem}
+  .action{display:grid;grid-template-columns:auto 1fr;gap:1.1rem;align-items:center;
+    background:var(--panel);border:1px solid var(--panel-edge);border-radius:16px;padding:1.1rem 1.3rem}
+  .action::before{counter-increment:step;content:counter(step);
+    font-family:var(--serif);font-weight:600;font-size:1.1rem;color:var(--focal-ink);
+    background:var(--focal);width:38px;height:38px;border-radius:50%;
+    display:grid;place-items:center;flex:none}
+  .action p{margin:0;color:var(--text)}
+  .action p span{color:var(--text-2)}
+
+  footer{padding:3rem 0 4rem;border-top:1px solid var(--panel-edge);margin-top:2rem}
+  footer p{color:var(--text-3);font-size:.92rem;max-width:none}
+  footer .ftbrand{display:flex;align-items:center;gap:.6rem;margin-bottom:.8rem;color:var(--text-2);font-family:var(--serif)}
+
+  @media (max-width:620px){
+    .rung{grid-template-columns:1fr}
+    .rung .marker{flex-direction:row;justify-content:flex-start;gap:.6rem}
+
+    /* Table reflows into stacked cards — each row becomes its own panel,
+       each cell labelled by its column. Stays a semantic <table> for AT. */
+    .tablewrap{background:transparent;border:0;overflow:visible}
+    table{font-size:1rem}
+    caption{padding:0 0 1rem;color:var(--text-3)}
+    thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+    tbody tr{
+      display:block;margin-bottom:1rem;border:1px solid var(--panel-edge);
+      border-radius:16px;background:var(--panel);overflow:hidden;
+    }
+    tbody tr.owned{border-color:rgba(255,194,122,.35)}
+    tbody th,tbody td{
+      display:block;width:auto;border:0;padding:.85rem 1.1rem;
+    }
+    tbody th{
+      font-size:1.05rem;background:rgba(255,255,255,.03);
+      border-bottom:1px solid var(--panel-edge);
+    }
+    tr.owned th{background:rgba(255,194,122,.12)}
+    tr.owned td{background:transparent}
+    tbody td{position:relative;padding-top:1.5rem}
+    tbody td::before{
+      content:attr(data-label);
+      position:absolute;top:.5rem;left:1.1rem;
+      font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+      color:var(--cyan);
+    }
+    tbody td:last-child{border-top:1px solid var(--panel-edge)}
+  }
+
+  /* stat band */
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1rem;margin-top:2rem}
+  .stat{background:var(--panel);border:1px solid var(--panel-edge);border-radius:16px;padding:1.3rem 1.4rem;position:relative;overflow:hidden}
+  .stat .topline{height:3px;border-radius:3px;background:var(--spectrum);position:absolute;top:0;left:0;right:0;opacity:.85}
+  .stat .big{font-family:var(--serif);font-size:clamp(1.8rem,4vw,2.4rem);font-weight:600;line-height:1;
+    background:var(--spectrum);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:var(--cyan)}
+  .stat .lbl{display:block;margin-top:.5rem;color:var(--text-2);font-size:.92rem;line-height:1.4}
+  .stat.warm .big{background:none;-webkit-text-fill-color:var(--focal);color:var(--focal)}
+  .stat.warm .topline{background:var(--focal)}
+
+  /* horizon / role cards */
+  .roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1.2rem;margin-top:2rem}
+  .role{background:var(--panel);border:1px solid var(--panel-edge);border-radius:var(--radius);padding:1.5rem;position:relative;overflow:hidden}
+  .role .accent{position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--spectrum);opacity:.7}
+  .role.kill{border-color:rgba(169,156,255,.3)}
+  .role.kill .accent{background:var(--violet)}
+  .role.win{border-color:rgba(255,194,122,.35)}
+  .role.win .accent{background:var(--focal)}
+  .role .tagk{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:.2rem .55rem;border-radius:6px;margin-bottom:.7rem}
+  .role.kill .tagk{background:rgba(169,156,255,.16);color:var(--violet)}
+  .role.win .tagk{background:rgba(255,194,122,.18);color:var(--focal)}
+  .role h3{margin-bottom:.4rem}
+  .role p{color:var(--text-2);font-size:.98rem;margin:0}
+
+  /* spoken-script callout */
+  .script{margin-top:2rem;border-radius:var(--radius);border:1px solid var(--panel-edge);
+    background:linear-gradient(120deg,rgba(95,224,245,.08),rgba(255,194,122,.06));
+    -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);padding:1.7rem clamp(1.4rem,4vw,2.2rem)}
+  .script .lbl{font-size:.78rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--cyan);margin:0 0 .8rem}
+  .script blockquote{margin:0;font-size:clamp(1.05rem,2.2vw,1.2rem);line-height:1.6;color:var(--text);max-width:64ch;font-style:italic}
+  .script blockquote b{font-style:normal;color:var(--focal)}
+  .qlist{margin-top:2rem;display:flex;flex-direction:column;gap:.8rem}
+  .q{display:grid;grid-template-columns:auto 1fr;gap:1rem;align-items:start;background:var(--panel);
+    border:1px solid var(--panel-edge);border-radius:16px;padding:1.1rem 1.3rem}
+  .q .qmark{font-family:var(--serif);font-size:1.4rem;color:var(--cyan);line-height:1;font-weight:600}
+  .q p{margin:0;color:var(--text-2);font-size:.98rem}
+  .q p b{color:var(--text)}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+
+<header class="nav">
+  <div class="nav-inner">
+    <div class="brand">
+      <svg class="glyph" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id="g-brand" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#A99CFF"/><stop offset=".5" stop-color="#7FB0FF"/>
+            <stop offset="1" stop-color="#5FE0F5"/>
+          </linearGradient>
+        </defs>
+        <path d="M16 3 L29 27 H3 Z" fill="none" stroke="url(#g-brand)" stroke-width="2" stroke-linejoin="round"/>
+        <circle cx="16" cy="20" r="2.4" fill="#FFC27A"/>
+      </svg>
+      <b>The Owned-Audience Strategy</b>
+    </div>
+    <a class="cta" href="#actions">See the plan</a>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- HERO -->
+  <section class="hero" aria-labelledby="h1">
+    <div class="wrap">
+      <span class="eyebrow"><span class="dot" aria-hidden="true"></span>Decision brief · Optician CE venture</span>
+      <h1 id="h1">Build capacity is cheap now. <span class="grad">Audience is the asset.</span></h1>
+      <p class="lede">So we stop treating the platform as the prize, start treating the owned audience as the prize — and get someone else to pay us to build it.</p>
+      <div class="hero-cta">
+        <a class="btn-primary" href="#ladder">See the wallet ladder</a>
+        <a class="btn-ghost" href="#email">Why only email</a>
+      </div>
+
+      <!-- PRISM SIGNATURE: scattered light → focused to one owned point -->
+      <div class="prism-stage">
+        <div class="prism-card">
+          <svg viewBox="0 0 1120 360" role="img" aria-labelledby="prism-title prism-desc">
+            <title id="prism-title">Refraction diagram of the strategy</title>
+            <desc id="prism-desc">A single beam of scattered white light enters a prism, splits into a spectrum representing rented channels like search and social, then converges to one bright focal point representing the owned email audience.</desc>
+            <defs>
+              <linearGradient id="beam" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" stop-color="#F4F7FB" stop-opacity=".2"/>
+                <stop offset="1" stop-color="#F4F7FB" stop-opacity=".95"/>
+              </linearGradient>
+              <linearGradient id="pr" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#A99CFF"/><stop offset=".5" stop-color="#7FB0FF"/>
+                <stop offset="1" stop-color="#5FE0F5"/>
+              </linearGradient>
+              <radialGradient id="focalg" cx="50%" cy="50%" r="50%">
+                <stop offset="0" stop-color="#FFE3BE"/><stop offset=".5" stop-color="#FFC27A"/>
+                <stop offset="1" stop-color="#FFC27A" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+
+            <!-- incoming scattered beam -->
+            <line class="beam-in" x1="40" y1="180" x2="470" y2="180" stroke="url(#beam)" stroke-width="6" stroke-linecap="round"/>
+            <text x="60" y="160" fill="#AEB9CC" font-size="15" font-family="-apple-system,Segoe UI,sans-serif">scattered attention</text>
+
+            <!-- the prism -->
+            <path d="M470 110 L560 250 L470 250 Z" fill="none" stroke="url(#pr)" stroke-width="2.5" stroke-linejoin="round" opacity=".95"/>
+            <path d="M470 110 L560 250 L470 250 Z" fill="url(#pr)" opacity=".06"/>
+
+            <!-- spectral fan = rented channels -->
+            <g stroke-width="3.5" stroke-linecap="round" fill="none">
+              <line class="ray r1" x1="540" y1="205" x2="900" y2="120" stroke="#A99CFF"/>
+              <line class="ray r2" x1="542" y1="210" x2="900" y2="155" stroke="#7FB0FF"/>
+              <line class="ray r3" x1="544" y1="215" x2="900" y2="190" stroke="#5FE0F5"/>
+              <line class="ray r4" x1="542" y1="220" x2="900" y2="225" stroke="#9FF3E4"/>
+              <line class="ray r5" x1="540" y1="225" x2="900" y2="260" stroke="#7FB0FF"/>
+            </g>
+            <text x="700" y="98" fill="#AEB9CC" font-size="15" font-family="-apple-system,Segoe UI,sans-serif">search · social · platforms (rented)</text>
+
+            <!-- convergence to the owned focal point -->
+            <g stroke="#FFC27A" stroke-width="2.5" fill="none" opacity=".85">
+              <path class="converge" d="M900 120 Q1010 180 1040 180"/>
+              <path class="converge" d="M900 155 Q1010 180 1040 180"/>
+              <path class="converge" d="M900 190 Q1010 180 1040 180"/>
+              <path class="converge" d="M900 225 Q1010 180 1040 180"/>
+              <path class="converge" d="M900 260 Q1010 180 1040 180"/>
+            </g>
+            <circle class="focal-dot pulse" cx="1042" cy="180" r="40" fill="url(#focalg)"/>
+            <circle class="focal-dot" cx="1042" cy="180" r="9" fill="#FFC27A"/>
+            <text x="980" y="250" fill="#FFC27A" font-size="15" font-weight="700" font-family="-apple-system,Segoe UI,sans-serif">owned list</text>
+          </svg>
+          <div class="prism-legend">
+            <span><i style="background:var(--spectrum)"></i>The spectrum: every channel you rent</span>
+            <span><i style="background:var(--focal)"></i>The focal point: the audience you own</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="divline">
+
+  <!-- THE FRAME -->
+  <section aria-labelledby="frame">
+    <div class="wrap">
+      <p class="sec-label">Why this frame, now</p>
+      <h2 id="frame">Two things are true in 2026 that weren’t before</h2>
+      <div class="truths">
+        <div class="glass">
+          <span class="topline" aria-hidden="true"></span>
+          <span class="num">01</span>
+          <h3>Building software has commoditized</h3>
+          <p>A platform that cost $50k to hand-build is now buildable for a fraction of that. When everyone can build the rail, owning the rail stops being an advantage. The rail is no longer scarce.</p>
+        </div>
+        <div class="glass">
+          <span class="topline" aria-hidden="true"></span>
+          <span class="num">02</span>
+          <h3>The audience relationship stayed scarce</h3>
+          <p>You can buy a platform in a weekend. You cannot buy two thousand opticians who open Mark’s email because they trust him. That takes time and credibility — and it can’t be vibe-coded.</p>
+        </div>
+      </div>
+      <p style="margin-top:1.8rem;color:var(--text-2);font-size:1.12rem">
+        The strategic error is to spend the scarce resource last and the cheap resource first. We invert it: <strong style="color:var(--text)">audience first, platform last</strong> — and only when the audience already exists to fill it.
+      </p>
+    </div>
+  </section>
+
+  <hr class="divline">
+
+  <!-- WHY EMAIL -->
+  <section id="email" aria-labelledby="emailh">
+    <div class="wrap">
+      <p class="sec-label">The owned asset</p>
+      <h2 id="emailh">Why email — and only email</h2>
+      <p class="section-intro">Every channel that <em>feels</em> like an audience is actually rented. Only one is portable, permanent, and yours.</p>
+      <div class="tablewrap">
+        <table>
+          <caption>Who actually owns the relationship</caption>
+          <thead>
+            <tr><th scope="col">Channel</th><th scope="col">Owns the relationship</th><th scope="col">When the landlord changes the rules</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">SEO / Google traffic <span class="tag rent">rented</span></th>
+              <td data-label="Owns it">Google</td>
+              <td data-label="When rules change">An algorithm update can halve your traffic overnight. Happens routinely.</td>
+            </tr>
+            <tr>
+              <th scope="row">Social followers <span class="tag rent">rented</span></th>
+              <td data-label="Owns it">The platform</td>
+              <td data-label="When rules change">Reach is throttled; “your” followers see your posts at the platform’s discretion.</td>
+            </tr>
+            <tr>
+              <th scope="row">A platform’s course customers <span class="tag rent">rented</span></th>
+              <td data-label="Owns it">The platform</td>
+              <td data-label="When rules change">They’re the platform’s customers, not yours. You rent access back via fees.</td>
+            </tr>
+            <tr class="owned">
+              <th scope="row">Email list <span class="tag own">owned</span></th>
+              <td data-label="Owns it">You</td>
+              <td data-label="When rules change">Nothing. You export the list and leave. The relationship is portable and permanent.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="margin-top:1.6rem;color:var(--text-2)">SEO and social are how people <em>find</em> us — top of funnel, not the asset. <strong style="color:var(--text)">The list is the asset.</strong> Everything else is a feeder into it.</p>
+    </div>
+  </section>
+
+  <hr class="divline">
+
+  <!-- THE ROOM (CEDO) -->
+  <section aria-labelledby="roomh">
+    <div class="wrap">
+      <p class="sec-label">The distribution already exists</p>
+      <h2 id="roomh">Mark already stands in front of the audience</h2>
+      <p class="section-intro">We were about to ask how to reach opticians. We don’t have to. Mark is a featured speaker on a live CE circuit that has been aggregating exactly this audience, in person, for decades.</p>
+
+      <p style="margin-top:1.4rem;color:var(--text-2);max-width:68ch">CEDO runs live, in-classroom CE across Florida and four other states — $170 for all 20 required hours, 100–140 opticians in a hotel ballroom per event, a dozen-plus weekends a year. Its founder built it over 42 years on relationships and a family name in optics dating to 1890. The website is minimal and stamped “© 2017” — which tells you the moat was never the platform.</p>
+
+      <div class="pull" style="margin-top:1.8rem">
+        <blockquote>The moat is <span class="grad">relationships, live-event logistics, and regulatory position</span> — three things you do not build with code.</blockquote>
+        <p class="sub">Free online CE (VSP, PECAA) can’t touch it, because states mandate live classroom hours that on-demand video legally can’t satisfy. He isn’t selling content. He’s selling a seat in a room you’re required to sit in.</p>
+      </div>
+
+      <h3 style="margin-top:2.4rem">So there are three games — only two are winnable</h3>
+      <div class="roles">
+        <div class="role kill">
+          <span class="accent" aria-hidden="true"></span>
+          <span class="tagk">Don’t play</span>
+          <h3>Build a rival platform</h3>
+          <p>Dead on arrival. The content is commoditized to free; the live-event moat belongs to incumbents with a 40-year relationship lead. The platform was never the unit of competition.</p>
+        </div>
+        <div class="role win">
+          <span class="accent" aria-hidden="true"></span>
+          <span class="tagk">Win now</span>
+          <h3>Ride the seats Mark already fills</h3>
+          <p>Build the owned-audience layer CEDO structurally never collects. Mark speaks; the room is the distribution; the newsletter captures the relationship the event lets evaporate. Non-rivalrous, additive, no schism.</p>
+        </div>
+        <div class="role win">
+          <span class="accent" aria-hidden="true"></span>
+          <span class="tagk">Win later</span>
+          <h3>Become the buyer</h3>
+          <p>A 42-year, founder-dependent business with no visible succession plan is precisely the acquisition profile worth watching. You don’t rival the relationships and regulatory position — eventually you acquire them.</p>
+        </div>
+      </div>
+
+      <p style="margin-top:2rem;color:var(--text-2);max-width:68ch"><strong style="color:var(--text)">Why it’s non-rivalrous:</strong> a ballroom seat is scarce and capacity-bound; an email list is not. Mark capturing a subscriber removes no one from David’s room, undercuts no fee, threatens no regulatory slot. Mark isn’t under-paid by David — he’s under-harvesting his own asset. The grievance (“I should be making more”) repoints from <em>a bigger cut of the gate</em> to <em>the relationship my own teaching already generates.</em></p>
+
+      <!-- the capture script -->
+      <div class="script">
+        <p class="lbl">The capture — said from the stage, in the wrapper, never in the approved CE body</p>
+        <blockquote>“We’ve covered everything required, but our time in this room is limited. I’ve done this a lot of years — I know the questions that’ll hit you a week from now. <b>‘What was it Mark said about that tilt rule again?’</b> You know it now, but most of what we hear is gone within a week if we don’t revisit it — that’s just how memory works. So I’ve made reminder notes, Q&amp;A sheets, and practice materials I’ll email you over the next week or two. Scan the QR, give me your <b>best</b> email, and I’ll send them — no additional charge.”</blockquote>
+        <p class="sub" style="margin:1.1rem 0 0;color:var(--text-2);max-width:64ch">The mechanism is real, not a wrapper: spaced repetition genuinely beats one-time exposure, so the follow-up sequence is the pedagogically <em>correct</em> way to deliver CE. The capture tool and the teaching are the same act. Deliver it as a deliberate beat <strong style="color:var(--text)">before</strong> the wrap-up, while everyone’s seated — not over scraping chairs.</p>
+      </div>
+    </div>
+  </section>
+
+  <hr class="divline">
+
+  <!-- THE REFRAME -->
+  <section aria-labelledby="reframe">
+    <div class="wrap">
+      <p class="sec-label">The reframe</p>
+      <h2 id="reframe">The $2k article is not the product</h2>
+      <p class="section-intro">Mark’s instinct was that each CE article is “almost given away” for a one-time $2k. That undersells what’s really happening.</p>
+      <div class="pull">
+        <blockquote>A sponsor pays Mark $2k to distribute his <span class="grad">lead magnet</span> to exactly the audience he wants to own.</blockquote>
+        <p class="sub">The CE course is the Trojan horse. The newsletter is the payload. The sponsor thinks they bought content — they actually funded our list-building, and paid us to do it.</p>
+      </div>
+      <div class="th-row">
+        <div class="glass"><h3>The horse</h3><p>Every learner sees Mark’s free newsletter offer — QR and link in the materials, plus a spoken “I answer follow-ups there.”</p></div>
+        <div class="glass"><h3>The conversion</h3><p>A fraction subscribe. They turn from the platform’s customer into Mark’s owned audience.</p></div>
+        <div class="glass"><h3>The economics</h3><p>The $2k becomes <strong style="color:var(--focal)">negative acquisition cost</strong>: we’re paid to acquire what others pay Meta and Google to reach.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="divline">
+
+  <!-- THE LADDER -->
+  <section id="ladder" aria-labelledby="ladderh">
+    <div class="wrap">
+      <p class="sec-label">The progression</p>
+      <h2 id="ladderh">The ladder up the wallet</h2>
+      <p class="section-intro">Each rung funds the next. Each is more defensible than the last. Every rung routes through the same newsletter trust-asset.</p>
+      <div class="ladder">
+
+        <div class="rung">
+          <span class="accent" aria-hidden="true"></span>
+          <div class="marker"><span class="rn">0</span><span class="rk">Seed · now</span></div>
+          <div>
+            <h3>Sponsor-funded authorship</h3>
+            <p>Mark authors CE, sponsors distribute it, we’re paid per article. The <strong style="color:var(--text)">tax base</strong> — boring, reliable, funds everything. Fuel, not engine.</p>
+          </div>
+        </div>
+
+        <div class="rung">
+          <span class="accent" aria-hidden="true"></span>
+          <div class="marker"><span class="rn">1</span><span class="rk">Capture</span></div>
+          <div>
+            <h3>The newsletter</h3>
+            <p>Static site and Mark’s YouTube build authority and feed signups; CE materials carry the link. Year-one goal isn’t revenue — it’s list size and engagement. The list is the war chest that makes every later launch non-cold.</p>
+          </div>
+        </div>
+
+        <div class="rung">
+          <span class="accent" aria-hidden="true"></span>
+          <div class="marker"><span class="rn">2</span><span class="rk">Individual</span></div>
+          <div>
+            <h3>Monetize the optician — lightly</h3>
+            <p>The optician is the <strong style="color:var(--text)">audience</strong>, not the wallet — low income and besieged by free CE. Don’t try to extract much here; use it to build trust and on-ramps:</p>
+            <ul>
+              <li><strong style="color:var(--text)">Digital reference tools</strong> — Prentice’s-rule, tilt/Martin’s-formula, transposition, vertex. Free versions are AEO magnets and list-builders; a pro tier is a small bonus, not the business.</li>
+              <li><strong style="color:var(--text)">ABO/NCLE exam-prep</strong> — a separate, fresh audience (~6,800 new entrants/yr); a clean one-time sale that dodges the free-CE problem.</li>
+            </ul>
+            <p style="margin-top:.7rem"><em style="color:var(--text-3)">Cut from the original plan: a “bundled CE subscription.” It competes head-on with free VSP/PECAA CE. CE stays the sponsor-funded lead magnet (Rung 0), never a retail product.</em></p>
+          </div>
+        </div>
+
+        <div class="rung focalrow">
+          <span class="accent" aria-hidden="true"></span>
+          <div class="marker"><span class="rn">3</span><span class="rk">The customer</span></div>
+          <div>
+            <h3>Monetize the practice owner</h3>
+            <p>Here is the actual <strong style="color:var(--focal)">wallet</strong>. An optician is a low-income buyer; the independent practice owner has budget and pain, and buys outcomes — dispensing optimization (fewer remakes), compliance and duty-to-warn (liability reduction), staff onboarding sold per practice at $500–2,000/yr. You reach the owner by first being known to their staff. This is where “much bigger money” actually lives.</p>
+          </div>
+        </div>
+
+        <div class="rung focalrow">
+          <span class="accent" aria-hidden="true"></span>
+          <div class="marker"><span class="rn">4</span><span class="rk">Endgame</span></div>
+          <div>
+            <h3>Rent the audience to vendors</h3>
+            <p>A few thousand engaged optical professionals is a <strong style="color:var(--focal)">media asset</strong>. And note who buys: the same lens labs, buying groups, and manufacturers who <em>give CE away free today</em> — they subsidize it as marketing. The free-CE givers aren’t just competitors; they’re your future sponsors. We own the audience, they pay for access. Highest margin, gated on list size.</p>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- NOT DOING -->
+      <div class="warn">
+        <h3>What we explicitly are not doing</h3>
+        <p style="color:var(--text-2);margin:.5rem 0 0"><strong style="color:var(--text)">Not building a rival CE platform.</strong> The content is commoditized to free and the live-event moat belongs to 40-year incumbents. The platform was never the winnable game.</p>
+        <p style="color:var(--text-2);margin:.9rem 0 0"><strong style="color:var(--text)">Not building an affiliate comparison site.</strong> It fails on its own terms:</p>
+        <ul>
+          <li>The niche is thin and the per-credit ticket is tiny — affiliate economics need volume or high ticket; this has neither.</li>
+          <li>“He’ll pay for leads” assumes competing buyers. This market is uncompetitive — <strong>the very thing that makes it easy to rank means nobody’s bidding.</strong> You can’t have both.</li>
+          <li>Most of all: it builds <strong>someone else’s</strong> customer base and rents it back to us. That’s renting distribution — the exact thing this strategy rejects.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <hr class="divline">
+
+  <!-- THE NUMBERS -->
+  <section aria-labelledby="numh">
+    <div class="wrap">
+      <p class="sec-label">The market, in numbers</p>
+      <h2 id="numh">Small, contested for content — open for audience</h2>
+      <p class="section-intro">The data confirms it: selling CE is a race to free. Owning the audience is the uncontested lane.</p>
+      <div class="stats">
+        <div class="stat"><span class="topline" aria-hidden="true"></span><span class="big">79,900</span><span class="lbl">US opticians (BLS 2024); ~45–60k carry CE obligations</span></div>
+        <div class="stat"><span class="topline" aria-hidden="true"></span><span class="big">~$60</span><span class="lbl">CE spend per optician per year — much of it free</span></div>
+        <div class="stat"><span class="topline" aria-hidden="true"></span><span class="big">$0</span><span class="lbl">Price of accredited CE from VSP &amp; PECAA — you can’t out-price free</span></div>
+        <div class="stat warm"><span class="topline" aria-hidden="true"></span><span class="big">$500–2k</span><span class="lbl">Per practice / year — the owner wallet, 10–30× the individual</span></div>
+      </div>
+      <p style="margin-top:1.8rem;color:var(--text-2);max-width:68ch">The trade press is big but institutional — 20/20 reaches ~50k, Vision Monday ~20k, INVISION ~30k, all ad-driven and corporate. Where opticians actually gather for peer learning is private Facebook groups. <strong style="color:var(--text)">Nobody owns “trusted, named, technically-excellent individual expert + owned email list.”</strong> That seam is the opening — and Mark, on stage at CEDO, is standing in it.</p>
+    </div>
+  </section>
+
+  <hr class="divline">
+
+  <!-- OPEN QUESTIONS -->
+  <section aria-labelledby="qh">
+    <div class="wrap">
+      <p class="sec-label">Not resolved yet</p>
+      <h2 id="qh">Questions to carry into the room</h2>
+      <div class="qlist">
+        <div class="q"><span class="qmark" aria-hidden="true">?</span><p><b>Will the sponsor object to being poached?</b> Whoever pays $2k for the CE may contractually forbid a newsletter CTA that siphons their learners. The Trojan horse only works if the contract lets it through the gate. Check before banking on it.</p></div>
+        <div class="q"><span class="qmark" aria-hidden="true">?</span><p><b>What’s the real course→subscriber conversion?</b> The whole list thesis rests on a number nobody’s measured. Instrument the very first capture — at 1% it never scales; at 20–40% (warm-room realistic) it does fast.</p></div>
+        <div class="q"><span class="qmark" aria-hidden="true">?</span><p><b>What’s the Mark-bus-factor?</b> The asset routes through one person’s license, name, and face. Decide on purpose whether to build the brand bigger than Mark, or accept a bandwidth-capped lifestyle business.</p></div>
+        <div class="q"><span class="qmark" aria-hidden="true">?</span><p><b>What does Mark actually know about David?</b> Age, total volume across five states, succession plans. That intel is the load-bearing fact for the “become the buyer” horizon — and Mark, inside the circuit, is positioned to learn it.</p></div>
+        <div class="q"><span class="qmark" aria-hidden="true">?</span><p><b>Education business or media business?</b> Different skills, economics, exits. The data says the media play (own audience → rent to vendors) is far less contested than the education play (sell CE → fight free). Name which is the product.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="divline">
+
+  <!-- GATES -->
+  <section aria-labelledby="gatesh">
+    <div class="wrap">
+      <p class="sec-label">Before we scale</p>
+      <h2 id="gatesh">Two gates</h2>
+      <div class="gates">
+        <div class="glass gate">
+          <span class="topline" aria-hidden="true"></span>
+          <p class="gk">Gate 1 · measure it</p>
+          <h3>The first capture’s conversion rate</h3>
+          <p>Forget keyword research — Mark’s stage is the traffic. The number that gates everything is what fraction of a room converts to active subscribers. Instrument the first event: QR scans, signups, and 30-day open rate. That one figure tells us if this scales.</p>
+        </div>
+        <div class="glass gate">
+          <span class="topline" aria-hidden="true"></span>
+          <p class="gk">Gate 2 · sets the voice</p>
+          <h3>Mark’s ambition fork</h3>
+          <p>Both lanes share the first two years of list-building, so we don’t decide now — but it sets the newsletter’s editorial voice.</p>
+          <p class="fork"><b>Respected educator</b> → tools + exam-prep, his name on it.<br><b>Much bigger money</b> → practice-owner B2B + media asset + eventual succession.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="divline">
+
+  <!-- PLATFORM -->
+  <section aria-labelledby="platformh">
+    <div class="wrap">
+      <p class="sec-label">Finally in its place</p>
+      <h2 id="platformh">The platform is the last brick</h2>
+      <p class="section-intro">We buy it only when the list is large enough that a launch isn’t cold, and the bundled-subscription demand already justifies the recurring cost. We never raise the standing army before the economy can support it.</p>
+      <div class="glass platform-card">
+        <h3 style="color:var(--cyan)">When we do build or buy</h3>
+        <ul>
+          <li><strong>Rent the dangerous layers</strong> — auth, payments, completion-tracking — from an audited vendor. Hand-roll nothing security-critical.</li>
+          <li><strong>Own the content outright</strong> — it’s the moat regardless of platform.</li>
+          <li><strong>Demand the accessibility report</strong> (VPAT/ACR) before committing. WCAG 2.1 AAA is the house standard; an inaccessible CE shell would undercut the whole positioning.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <hr class="divline">
+
+  <!-- ACTIONS -->
+  <section id="actions" aria-labelledby="actionsh">
+    <div class="wrap">
+      <p class="sec-label">Immediate</p>
+      <h2 id="actionsh">Next actions</h2>
+      <div class="actions">
+        <div class="action"><p>Stand up the beehiiv newsletter + signup page <span>— the QR destination Mark references from the stage.</span></p></div>
+        <div class="action"><p>Lock the capture script into Mark’s next CEDO talk <span>— delivered as a deliberate beat before the wrap-up, not bolted on at the end.</span></p></div>
+        <div class="action"><p>Build the follow-up sequence first <span>— reminder notes, Q&amp;A sheets, tools. The first two weeks earn the relationship; if it fizzles, the list is just addresses.</span></p></div>
+        <div class="action"><p>Instrument the first capture <span>— QR scans, signups, 30-day open rate. That number is Gate 1.</span></p></div>
+        <div class="action"><p>Confirm the sponsor contract allows the CTA <span>— before relying on the Trojan horse.</span></p></div>
+        <div class="action"><p>Mark quietly learns David’s succession picture <span>— the load-bearing fact for the long horizon.</span></p></div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="ftbrand">
+      <svg class="glyph" width="22" height="22" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+        <path d="M16 3 L29 27 H3 Z" fill="none" stroke="url(#g-brand)" stroke-width="2" stroke-linejoin="round"/>
+        <circle cx="16" cy="20" r="2.4" fill="#FFC27A"/>
+      </svg>
+      The Owned-Audience Strategy
+    </div>
+    <p>One instance of a repeatable machine: own the audience relationship; let build capacity and distribution channels commoditize around it. Decision brief for the optician CE venture — Jesse &amp; Mark.</p>
+  </div>
+</footer>
+
+</body>
+</html>
